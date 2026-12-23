@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#06070c">
+<title>لوحة الأرقام</title>
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" href="/icon-192.png">
+<link rel="apple-touch-icon" href="/icon-192.png">
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<header class="top">
+  <div class="brand">
+    <img src="/icon-192.png" alt="" width="36" height="36">
+    <div>
+      <h1>لوحة الأرقام</h1>
+      <p id="sub" class="sub">جارٍ التحميل…</p>
+    </div>
+  </div>
+  <button id="refresh" class="refresh" type="button" aria-label="تحديث">تحديث</button>
+</header>
+
+<main id="app" aria-live="polite"></main>
+
+<footer class="foot">
+  <p>أرقام رسمية فقط: YouTube Data API وواجهة إحصائيات سهرة. مفيش أي بيانات شخصية عن المستخدمين.</p>
+  <p id="stamp" class="stamp"></p>
+</footer>
+<script src="/app.js"></script>
+</body>
+</html>

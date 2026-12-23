@@ -1,0 +1,9 @@
+{
+  "name": "sahra-numbers",
+  "version": "1.0.0",
+  "private": true,
+  "description": "لوحة الأرقام — YouTube + Sahra stats dashboard",
+  "main": "server.js",
+  "scripts": { "start": "node server.js" },
+  "engines": { "node": ">=20" }
+}
