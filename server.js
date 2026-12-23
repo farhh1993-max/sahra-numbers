@@ -101,40 +101,69 @@ function sumViews(obj) {
   return Object.values(obj || {}).reduce((a, b) => a + (Number(b) || 0), 0);
 }
 
+// مصادر الزيارات: تجميع المفاتيح الخام اللي جاية من /api/stats تحت أسماء مفهومة.
+// مفيش أي رقم بيتحسب من عندنا: نفس الأرقام اللي في الرد، مجموعة ومسمّاة بس.
+const SOURCE_GROUPS = [
+  { label: 'يوتيوب', keys: ['youtube'] },
+  { label: 'إنستجرام', keys: ['instagram', 'ig'] },
+  { label: 'تيك توك', keys: ['tiktok', 'tik_tok'] },
+  { label: 'فيسبوك', keys: ['facebook', 'lm_facebook_com', 'fb', 'm_facebook_com'] },
+  { label: 'جوجل/بينج', keys: ['google', 'google_com', 'com_google', 'bing', 'bing_com'] },
+  { label: 'مباشر', keys: ['direct', 'none', '(direct)'] }
+];
+
 async function getSahra() {
   const r = await fetch(SAHRA_STATS_URL, { signal: AbortSignal.timeout(20000), headers: { 'user-agent': 'sahra-numbers/1.0' } });
   if (!r.ok) throw new Error('Sahra stats ' + r.status);
   const s = await r.json();
   const pages = Array.isArray(s.pages) ? s.pages : [];
-  const sources = {};
+
+  const rawSources = {};
   const countries = {};
   for (const p of pages) {
-    for (const [k, v] of Object.entries(p.sources || {})) sources[k] = (sources[k] || 0) + (Number(v) || 0);
+    for (const [k, v] of Object.entries(p.sources || {})) rawSources[k] = (rawSources[k] || 0) + (Number(v) || 0);
     for (const [k, v] of Object.entries(p.countries || {})) countries[k] = (countries[k] || 0) + (Number(v) || 0);
   }
-  const topSources = Object.entries(sources).sort((a, b) => b[1] - a[1]).map(([name, views]) => ({ name, views }));
-  const topPages = pages.slice().sort((a, b) => (b.views || 0) - (a.views || 0)).slice(0, 8)
-    .map(p => ({ path: p.path, views: p.views || 0 }));
+
+  const used = new Set();
+  const named = SOURCE_GROUPS.map(g => {
+    const keys = g.keys.filter(k => Object.prototype.hasOwnProperty.call(rawSources, k));
+    keys.forEach(k => used.add(k));
+    return { label: g.label, views: keys.reduce((a, k) => a + rawSources[k], 0), raw: keys.map(k => ({ key: k, views: rawSources[k] })) };
+  });
+  const other = Object.entries(rawSources)
+    .filter(([k]) => !used.has(k))
+    .sort((a, b) => b[1] - a[1])
+    .map(([key, views]) => ({ key, views }));
+  const sourcesTotal = Object.values(rawSources).reduce((a, b) => a + b, 0);
+
+  const byAppToday = s.downloadsByApp?.today || {};
+  const byApp7 = s.downloadsByApp?.last7Days || {};
+  const otherAppsToday = Object.entries(byAppToday).filter(([k]) => k !== 'sahra').map(([app, n]) => ({ app, n }));
+  const otherApps7 = Object.entries(byApp7).filter(([k]) => k !== 'sahra').map(([app, n]) => ({ app, n }));
+
   return {
     available: true,
     generatedAt: s.generatedAt || null,
     downloads: {
-      today: s.downloadsByApp?.today?.sahra ?? 0,
-      last7Days: s.downloadsByApp?.last7Days?.sahra ?? 0,
-      todayAll: s.today?.downloads ?? 0,
-      last7DaysAll: s.last7Days?.downloads ?? 0,
-      byAppToday: s.downloadsByApp?.today || {}
+      todaySahra: byAppToday.sahra ?? null,
+      last7Sahra: byApp7.sahra ?? null,
+      allTimeSahra: null,
+      todayAll: s.today?.downloads ?? null,
+      last7All: s.last7Days?.downloads ?? null,
+      otherAppsToday,
+      otherApps7
     },
     accounts: {
-      total: s.accounts?.total ?? 0,
-      today: s.accounts?.today ?? 0,
-      last7Days: s.accounts?.last7Days ?? 0,
-      activeToday: s.accounts?.activeToday ?? 0,
-      activeLast7Days: s.accounts?.activeLast7Days ?? 0
+      total: s.accounts?.total ?? null,
+      today: s.accounts?.today ?? null,
+      last7Days: s.accounts?.last7Days ?? null,
+      activeToday: s.accounts?.activeToday ?? null,
+      activeLast7Days: s.accounts?.activeLast7Days ?? null
     },
     pageViews: { today: sumViews(s.today?.views), last7Days: sumViews(s.last7Days?.views) },
-    topSources,
-    topPages,
+    sources: { named, other, total: sourcesTotal, raw: rawSources },
+    topPages: pages.slice().sort((a, b) => (b.views || 0) - (a.views || 0)).slice(0, 8).map(p => ({ path: p.path, views: p.views || 0 })),
     countries: Object.entries(countries).sort((a, b) => b[1] - a[1]).slice(0, 6).map(([code, views]) => ({ code, views }))
   };
 }
@@ -187,14 +216,7 @@ const server = http.createServer(async (req, res) => {
   }
   if (p === '/healthz') { res.writeHead(200); return res.end('ok'); }
   if (p === '/' || p === '/index.html') return serveFile(res, path.join(PUBLIC_DIR, 'index.html'));
-  if (p === '/app.apk') {
-    const direct = path.join(PUBLIC_DIR, 'app.apk');
-    if (fs.existsSync(direct)) return serveFile(res, direct);
-    const ver = fs.readdirSync(PUBLIC_DIR).filter(f => /^sahra-numbers-.*\.apk$/.test(f)).sort().pop();
-    if (ver) return serveFile(res, path.join(PUBLIC_DIR, ver));
-    res.writeHead(404, { 'content-type': 'text/plain; charset=utf-8' });
-    return res.end('not found');
-  }
+  if (p === '/app.apk') return serveFile(res, path.join(PUBLIC_DIR, 'app.apk'));
   if (p === '/version.json') return serveFile(res, path.join(PUBLIC_DIR, 'version.json'));
 
   const safe = path.normalize(p).replace(/^(\.\.[/\\])+/, '');
