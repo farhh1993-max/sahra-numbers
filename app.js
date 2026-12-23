@@ -46,7 +46,7 @@ function downloadBlock(s) {
     <div class="card" style="margin-top:10px">
       <div class="mini">تطبيقات تانية النهاردة: ${otherToday || 'مفيش'}</div>
       <div class="mini">تطبيقات تانية آخر ٧ أيام: ${other7 || 'مفيش'}</div>
-      ${d.allTimeSahra === null ? '<div class="mini" style="color:#7f8aa3;margin-top:6px">الإجمالي مش متاح: /api/stats بيرجّع النهاردة وآخر ٧ أيام بس.</div>' : ''}
+      ${d.allTimeSahra === null ? '<div class="mini" style="color:#7f8aa3;margin-top:6px">الإجمالي مش متاح: الإحصائيات بترجّع النهاردة وآخر ٧ أيام بس.</div>' : ''}
     </div>
   </section>`;
 }
@@ -75,7 +75,7 @@ function sourceBlock(s) {
   const other = s.sources.other || [];
   const otherRows = other.length
     ? `<div class="card" style="margin-top:10px">
-         <div class="mini" style="margin-bottom:6px">مصادر تانية (زي ما هي من /api/stats):</div>
+         <div class="mini" style="margin-bottom:6px">مصادر تانية (زي ما هي في الإحصائيات):</div>
          ${other.map(o => `<div class="row" style="padding:6px 0"><div class="t mini" style="font-size:12px">${esc(o.key)}</div><div class="v" style="font-size:13px">${nf(o.views)}</div></div>`).join('')}
        </div>`
     : '';
