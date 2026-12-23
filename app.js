@@ -14,7 +14,7 @@ function kpi(n, label, opts = {}) {
 }
 
 function head(title, source) {
-  return `<div class="sec-head"><h2>${esc(title)}</h2><span>${esc(source)}</span></div>`;
+  return `<div class="sec-head"><h2>${esc(title)}</h2><span dir="ltr">${esc(source)}</span></div>`;
 }
 
 function bars(items) {
@@ -34,7 +34,7 @@ function downloadBlock(s) {
   const other7 = (d.otherApps7 || []).map(a => `${esc(a.app)} ${nf(a.n)}`).join(' · ');
   return `
   <section>
-    ${head('حمّل', 'من /api/stats · downloadsByApp')}
+    ${head('حمّل', 'api/stats · downloadsByApp')}
     <div class="grid">
       ${kpi(d.todaySahra, 'تحميلات سهرة النهاردة', { hero: true })}
       ${kpi(d.last7Sahra, 'آخر ٧ أيام')}
@@ -56,7 +56,7 @@ function signupBlock(s) {
   const a = s.accounts;
   return `
   <section>
-    ${head('سجّل', 'من /api/stats · accounts')}
+    ${head('سجّل', 'api/stats · accounts')}
     <div class="grid">
       ${kpi(a.total, 'مسجلين (الإجمالي)', { hero: true })}
       ${kpi(a.today, 'سجّلوا النهاردة')}
@@ -81,7 +81,7 @@ function sourceBlock(s) {
     : '';
   return `
   <section>
-    ${head('جاي منين', 'من /api/stats · pages[].sources')}
+    ${head('جاي منين', 'api/stats · pages[].sources')}
     <div class="card">
       ${bars(named)}
       <div class="mini" style="margin-top:10px">إجمالي الزيارات المسجّلة: ${nf(s.sources.total)} · مشاهدات الصفحات النهاردة ${nf(s.pageViews.today)} وآخر ٧ أيام ${nf(s.pageViews.last7Days)}</div>
