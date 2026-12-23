@@ -187,7 +187,14 @@ const server = http.createServer(async (req, res) => {
   }
   if (p === '/healthz') { res.writeHead(200); return res.end('ok'); }
   if (p === '/' || p === '/index.html') return serveFile(res, path.join(PUBLIC_DIR, 'index.html'));
-  if (p === '/app.apk') return serveFile(res, path.join(PUBLIC_DIR, 'app.apk'));
+  if (p === '/app.apk') {
+    const direct = path.join(PUBLIC_DIR, 'app.apk');
+    if (fs.existsSync(direct)) return serveFile(res, direct);
+    const ver = fs.readdirSync(PUBLIC_DIR).filter(f => /^sahra-numbers-.*\.apk$/.test(f)).sort().pop();
+    if (ver) return serveFile(res, path.join(PUBLIC_DIR, ver));
+    res.writeHead(404, { 'content-type': 'text/plain; charset=utf-8' });
+    return res.end('not found');
+  }
   if (p === '/version.json') return serveFile(res, path.join(PUBLIC_DIR, 'version.json'));
 
   const safe = path.normalize(p).replace(/^(\.\.[/\\])+/, '');

@@ -13,7 +13,7 @@ const when = iso => {
 
 function kpi(n, label, opts = {}) {
   const cls = ['kpi', opts.hero ? 'hero' : '', opts.empty ? 'empty' : ''].filter(Boolean).join(' ');
-  const val = opts.empty ? esc(n) : nf(n);
+  const val = opts.empty ? esc(n === null || n === undefined ? '—' : n) : nf(n);
   return `<div class="${cls}"><div class="n ${opts.sm ? 'sm' : ''}">${val}</div><div class="l">${esc(label)}</div></div>`;
 }
 
@@ -45,7 +45,7 @@ function youtubeSection(yt) {
     </div>`).join('');
   return `
   <section>
-    <div class="sec-head"><h2>يوتيوب</h2><span>${esc(c.handle || c.title)}</span></div>
+    <div class="sec-head"><h2>يوتيوب</h2><span dir="ltr">${esc(c.handle || c.title)}</span></div>
     <div class="grid">
       ${kpi(c.subscribersHidden ? 'مخفي' : c.subscribers, 'مشتركين', { hero: true })}
       ${kpi(c.totalViews, 'إجمالي المشاهدات', {})}
@@ -57,11 +57,12 @@ function youtubeSection(yt) {
     <div class="note">${esc(w.note || '')}</div>
     <div class="card" style="margin-top:10px">
       <div class="row" style="border-bottom:1px solid var(--line);padding-bottom:8px">
-        <div class="t" style="font-weight:600">الشورتس (${nf(shorts.length)})</div>
+        <div class="t" style="font-weight:600">الشورتس: ${nf(shorts.length)}</div>
         <div class="v">${nf(shortsViews)}</div>
       </div>
       <div class="mini" style="margin:6px 0 4px">إجمالي مشاهدات الشورتس ${nf(shortsViews)} · لايكات ${nf(shortsLikes)} · تعليقات ${nf(shortsComments)}</div>
       ${rows || '<div class="mini">مفيش شورتس منشورة على القناة.</div>'}
+      <div class="mini" style="margin-top:8px">يوتيوب بيقول إن على القناة ${nf(c.videoCount)} فيديو، والـAPI بيرجّع ${nf(shorts.length + (yt.otherVideos || []).length)} عام بس. المجدول وغير المُدرج مش بيظهروا في الـAPI الرسمي.</div>
     </div>
   </section>`;
 }
